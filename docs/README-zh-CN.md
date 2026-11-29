@@ -62,6 +62,7 @@ ibisOffice 是一款用于查看、编辑和保存 Word、Excel 和 PowerPoint �
   [![ibisOffice 介绍视频](../asset/video-en.jpg)](https://www.youtube.com/watch?v=nk2BRzMC2vw)
 
 - **命令行界面**：用于批量无界面转换为 PDF/PNG、打印设置和性能基准测试，请见[命令行选项](cli-options.md)（英文）。
+- **MCP**：可以从 ChatGPT、Claude Code、Codex、Antigravity、Visual Studio Code 等 AI 工具操作 ibisOffice。初始设置请见 [MCP](mcp.md)（英文）。
 - **嵌入网页版**：放到您自己的 Web 服务器上，打开您系统中的文档，并可选显示“关闭”和“下载”按钮向您的页面发送事件，请见[嵌入网页版](web-embedding.md)（英文）。
 
 ## 目标

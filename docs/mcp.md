@@ -11,8 +11,9 @@ This page, in order:
 3. [Tools](#tools)
 4. [Connecting Claude Desktop](#connecting-claude-desktop)
 5. [Connecting Claude Code](#connecting-claude-code)
-6. [Connecting ChatGPT](#connecting-chatgpt)
-7. [Safety](#safety)
+6. [Connecting other local AI tools](#connecting-other-local-ai-tools) (Codex, ChatGPT desktop app, Google Antigravity, Gemini CLI, Cursor, VS Code, Windsurf, and HTTP)
+7. [Connecting ChatGPT on the web](#connecting-chatgpt-on-the-web)
+8. [Safety](#safety)
 
 ## Starting the server
 
@@ -21,7 +22,7 @@ This page, in order:
 | Windows | `ibisOffice-mcp.exe [options]` (next to `ibisOffice.exe`, which is a GUI program with no standard input and output) |
 | macOS, Linux | `ibisOffice --mcp [options]` |
 
-The server speaks the Model Context Protocol on standard input and output, one JSON message per line (the log goes to standard error). It uses protocol version 2026-07-28, and 2025-11-25 for a client that starts with `initialize`. By default it has no network port: it is a local program that an MCP client starts. With `--http <port>` it instead listens on `127.0.0.1` for HTTP (see [Connecting ChatGPT](#connecting-chatgpt)). `--help` prints the options.
+The server speaks the Model Context Protocol on standard input and output, one JSON message per line (the log goes to standard error). It uses protocol version 2026-07-28, and 2025-11-25 for a client that starts with `initialize`. By default it has no network port: it is a local program that an MCP client starts. With `--http <port>` it instead listens on `127.0.0.1` for HTTP (see [Connecting ChatGPT on the web](#connecting-chatgpt-on-the-web) and [Using HTTP with a local client](#using-http-with-a-local-client)). `--help` prints the options.
 
 | Option | |
 |---|---|
@@ -29,7 +30,7 @@ The server speaks the Model Context Protocol on standard input and output, one J
 | `--read-only` | Only the read tools are available. |
 | `--max-documents N` | Documents open at once (default 8). |
 | `--max-file-size MB` | The largest file that is opened, in MB (default 200 MB). A zip may expand to 20 times its size. |
-| `--http <port>` | Listen on `http://127.0.0.1:<port>/mcp` instead of standard input and output. The port is required (there is no default). For OpenAI's Secure MCP Tunnel only; see below. |
+| `--http <port>` | Listen on `http://127.0.0.1:<port>/mcp` instead of standard input and output. The port is required (there is no default). Mainly for OpenAI's Secure MCP Tunnel (see [Connecting ChatGPT on the web](#connecting-chatgpt-on-the-web)); a local client should use standard input and output. |
 | `--allow-origin <origin>` | With `--http`: a web page of this origin may call the server. Repeatable. Calls with no `Origin` header, and pages of `127.0.0.1` and `localhost`, are always accepted. |
 | `--call <tool>` | Call one tool once, print its result as JSON on standard output, and exit (an error gives a non-zero exit code and `code: message` on standard error). Nothing stays open afterward, so a `document_id` does not reach the next run. Cannot be combined with `--http`. |
 | `--args <JSON>` | With `--call`: the tool's arguments as a JSON object (default `{}`). |
@@ -86,14 +87,15 @@ Claude Desktop starts the server itself. Open the configuration file from Claude
 
 - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
 - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+- Linux: `~/.config/Claude/claude_desktop_config.json`
 
-Windows (use the folder ibisOffice is installed in; `--mcp` is not needed):
+Windows (use the folder where you installed or extracted ibisOffice; `--mcp` is not needed):
 
 ```json
 {
   "mcpServers": {
     "ibisoffice": {
-      "command": "C:\\Program Files\\ibisOffice\\ibisOffice-mcp.exe",
+      "command": "C:\\path\\to\\ibisOffice\\ibisOffice-mcp.exe",
       "args": ["--allow-dir", "C:\\Users\\me\\Documents"]
     }
   }
@@ -122,7 +124,7 @@ Source: [Connect to local MCP servers](https://modelcontextprotocol.io/docs/deve
 Windows:
 
 ```
-claude mcp add ibisoffice -- "C:\Program Files\ibisOffice\ibisOffice-mcp.exe" --allow-dir "C:\Users\me\Documents"
+claude mcp add ibisoffice -- "C:\path\to\ibisOffice\ibisOffice-mcp.exe" --allow-dir "C:\Users\me\Documents"
 ```
 
 macOS:
@@ -133,9 +135,102 @@ claude mcp add ibisoffice -- /Applications/ibisOffice.app/Contents/MacOS/ibisOff
 
 Everything after `--` is the command that Claude Code starts. `claude mcp list` shows whether it is connected.
 
-## Connecting ChatGPT
+## Connecting other local AI tools
 
-ChatGPT cannot reach a program on your computer directly. OpenAI's **Secure MCP Tunnel** connects them: a small program, `tunnel-client`, runs on your computer, makes an outgoing HTTPS connection to OpenAI (no port on your computer is opened to the internet), and passes ChatGPT's calls to ibisOffice. `tunnel-client` is OpenAI's program and is **not** included with ibisOffice; follow OpenAI's own guide for it ([Secure MCP tunnels](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)).
+These tools run on your computer and start the server themselves, so **no tunnel is needed**: use standard input and output (stdio) as for Claude Desktop. The command is the same everywhere; only the file it goes into differs.
+
+| Platform | `command` | `args` |
+|---|---|---|
+| Windows | `ibisOffice-mcp.exe` in the folder where you installed or extracted ibisOffice (no `--mcp`) | `["--allow-dir", "C:\\Users\\me\\Documents"]` |
+| macOS | `/Applications/ibisOffice.app/Contents/MacOS/ibisOffice` | `["--mcp", "--allow-dir", "/Users/me/Documents"]` |
+| Linux | the path of the AppImage | `["--mcp", "--allow-dir", "/home/me/Documents"]` |
+
+Use absolute paths, and restart the tool (or reload its MCP list) after editing. The settings below are from each tool's official documentation (checked 2026-11-29) and have **not yet been tested on a real machine** with ibisOffice; if a tool's settings have changed, follow its own documentation. The examples use the macOS path; use the row of your platform from the table.
+
+### Codex (CLI, IDE extension, ChatGPT desktop app)
+
+The CLI, the IDE extension and the ChatGPT desktop app share `~/.codex/config.toml` (a trusted project can also have `.codex/config.toml`). Add:
+
+```toml
+[mcp_servers.ibisoffice]
+command = "/Applications/ibisOffice.app/Contents/MacOS/ibisOffice"
+args = ["--mcp", "--allow-dir", "/Users/me/Documents"]
+```
+
+or run:
+
+```
+codex mcp add ibisoffice -- /Applications/ibisOffice.app/Contents/MacOS/ibisOffice --mcp --allow-dir ~/Documents
+```
+
+(On Windows: `codex mcp add ibisoffice -- C:\path\to\ibisOffice\ibisOffice-mcp.exe --allow-dir C:\Users\me\Documents`.) In the ChatGPT desktop app you can instead open Settings, MCP servers, add a server, choose STDIO (or Streamable HTTP), and restart the app. A local MCP server may not work in the app's cloud "Work" sessions. Source: [learn.chatgpt.com/docs/extend/mcp](https://learn.chatgpt.com/docs/extend/mcp).
+
+### Google Antigravity
+
+Edit `~/.gemini/config/mcp_config.json` (for one workspace, `<workspace>/.agents/mcp_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "ibisoffice": {
+      "command": "/Applications/ibisOffice.app/Contents/MacOS/ibisOffice",
+      "args": ["--mcp", "--allow-dir", "/Users/me/Documents"]
+    }
+  }
+}
+```
+
+For HTTP, give `"serverUrl": "http://127.0.0.1:8765/mcp"` instead of `command` and `args`. Source: [antigravity.google/docs/mcp](https://www.antigravity.google/docs/mcp/).
+
+### Gemini CLI
+
+Edit `~/.gemini/settings.json` (for one project, `.gemini/settings.json`), with the same `mcpServers` block as above. For HTTP, use `"httpUrl"`. Do not use underscores in the server name (`ibisoffice` is fine). Source: [geminicli.com/docs/tools/mcp-server](https://geminicli.com/docs/tools/mcp-server/).
+
+### Cursor
+
+Edit `~/.cursor/mcp.json` (for one project, `.cursor/mcp.json`), with the same `mcpServers` block. For HTTP, use `"url"`. Source: [cursor.com/docs/context/mcp](https://cursor.com/docs/context/mcp).
+
+### VS Code (GitHub Copilot, agent mode)
+
+Edit `.vscode/mcp.json` in the workspace, or the user file (run "MCP: Open User Configuration"). The top-level key is `servers`, and `type` is needed:
+
+```json
+{
+  "servers": {
+    "ibisoffice": {
+      "type": "stdio",
+      "command": "/Applications/ibisOffice.app/Contents/MacOS/ibisOffice",
+      "args": ["--mcp", "--allow-dir", "/Users/me/Documents"]
+    }
+  }
+}
+```
+
+For HTTP, use `{ "type": "http", "url": "http://127.0.0.1:8765/mcp" }`. Source: [code.visualstudio.com/docs/agents/reference/mcp-configuration](https://code.visualstudio.com/docs/agents/reference/mcp-configuration).
+
+### Windsurf
+
+Edit `~/.codeium/windsurf/mcp_config.json`, with the same `mcpServers` block as Antigravity. For HTTP, use `"serverUrl"`. Source: [docs.windsurf.com/plugins/cascade/mcp](https://docs.windsurf.com/plugins/cascade/mcp).
+
+### Using HTTP with a local client
+
+Instead of letting the tool start the server, you can start it yourself and give the tool a URL:
+
+```
+ibisOffice --mcp --http 8765 --allow-dir ~/Documents
+```
+
+(Windows: `ibisOffice-mcp.exe --http 8765 --allow-dir C:\Users\me\Documents`.) The address is `http://127.0.0.1:8765/mcp`. For Claude Code:
+
+```
+claude mcp add --transport http ibisoffice http://127.0.0.1:8765/mcp
+```
+
+The server listens on `127.0.0.1` only. It is a minimal Streamable HTTP: it answers `POST /mcp` with one JSON message, `GET` (an event stream) gets `405`, and there are no sessions. It also limits the origin, the size, the number and the time of requests (see [Connecting ChatGPT on the web](#connecting-chatgpt-on-the-web)). There is no sign-in, so any program on your computer can call it. **Standard input and output is recommended for a local client**: it needs no port and no server you start yourself.
+
+## Connecting ChatGPT on the web
+
+ChatGPT on the web cannot reach a program on your computer directly (the ChatGPT desktop app can; see [Connecting other local AI tools](#connecting-other-local-ai-tools)). OpenAI's **Secure MCP Tunnel** connects them: a small program, `tunnel-client`, runs on your computer, makes an outgoing HTTPS connection to OpenAI (no port on your computer is opened to the internet), and passes the calls of ChatGPT on the web to ibisOffice. `tunnel-client` is OpenAI's program and is **not** included with ibisOffice; follow OpenAI's own guide for it ([Secure MCP tunnels](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)).
 
 What you need: a ChatGPT **Business** or **Enterprise/Edu** workspace, used in the **web** version of ChatGPT (custom MCP servers are not available in the mobile apps, and a Pro account can only read), and a tunnel set up in the OpenAI Platform for your organization (a `tunnel_id` and a runtime API key, and the Tunnels permissions OpenAI describes).
 

@@ -62,6 +62,7 @@ ibisOffice は、Word・Excel・PowerPoint の文書を、表示し、編集し�
   [![ibisOffice の紹介動画](../asset/video-ja.jpg)](https://www.youtube.com/watch?v=0yjHdK_Cb_8)
 
 - **コマンドライン操作**：ターミナルからの起動、ヘッドレスでの PDF/PNG 一括変換、印刷設定、起動ベンチマーク測定については [コマンドラインオプション](cli-options-ja.md) をご覧ください。
+- **MCP**：ChatGPT、Claude Code、Codex、Antigravity、Visual Studio Code などの AI ツールから ibisOffice を操作できます。初期設定は [MCP](mcp-ja.md) をご覧ください。
 - **ブラウザー版の組み込み**：自分の Web サーバーに置いて、ご自身のシステムの文書を開く方法と、閉じる・ダウンロードのボタンを出して組み込んだ側のページにイベントで知らせる方法は、[ブラウザー版の組み込み](web-embedding-ja.md) をご覧ください。
 
 ## ゴール

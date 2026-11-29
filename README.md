@@ -62,6 +62,7 @@ Our aim is simple: a document made in Microsoft Office should look the same when
   [![ibisOffice introduction video](asset/video-en.jpg)](https://www.youtube.com/watch?v=nk2BRzMC2vw)
 
 - **Command-line interface**: for batch headless conversion to PDF/PNG, print settings, and performance benchmarking, see [Command-Line Options](docs/cli-options.md).
+- **MCP**: control ibisOffice from AI tools such as ChatGPT, Claude Code, Codex, Antigravity and Visual Studio Code. For the setup, see [MCP](docs/mcp.md).
 - **Embedding the browser version**: put it on your own web server and open documents from your system, with optional Close and Download buttons that hand your page an event; see [Embedding the browser version](docs/web-embedding.md).
 
 ## Goals
