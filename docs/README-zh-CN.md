@@ -27,21 +27,22 @@ ibisOffice 是一款用于查看、编辑和保存 Word、Excel 和 PowerPoint �
 
 <table>
   <tr>
-    <td align="center">
+    <td align="center" valign="top">
       <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows.zip">
         <img src="../asset/download-windows.svg" alt="Download for Windows" height="54">
       </a><br>
       <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows.zip"><code>ibisOffice-0.8.10-Windows.zip</code></a><br>
-      <small>Windows 10 / 11（64 位）</small>
+      <small>Windows 10 / 11（64 位）</small><br>
+      <small>ARM64：见下方链接</small>
     </td>
-    <td align="center">
+    <td align="center" valign="top">
       <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-macOS.zip">
         <img src="../asset/download-mac.svg" alt="Download for Mac" height="54">
       </a><br>
       <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-macOS.zip"><code>ibisOffice-0.8.10-macOS.zip</code></a><br>
       <small>macOS 11 或更高版本（Apple 芯片）</small>
     </td>
-    <td align="center">
+    <td align="center" valign="top">
       <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="Download for Linux" height="54">
       </a><br>
@@ -51,7 +52,7 @@ ibisOffice 是一款用于查看、编辑和保存 Word、Excel 和 PowerPoint �
   </tr>
 </table>
 
-- **Windows**：下载并解压 `ibisOffice-0.8.10-Windows.zip`，然后运行 `ibisOffice` 文件夹中的 `ibisOffice.exe`。
+- **Windows**：下载并解压 `ibisOffice-0.8.10-Windows.zip`，然后运行 `ibisOffice` 文件夹中的 `ibisOffice.exe`。在 ARM 版 Windows 电脑（Snapdragon 等）上，请以同样方式使用 [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip)。
 - **macOS**：下载并解压 `ibisOffice-0.8.10-macOS.zip`，然后将 `ibisOffice.app` 移动到“应用程序”文件夹。
 - **Linux**：下载 `ibisOffice-0.8.10-Linux.AppImage`，赋予其可执行权限（`chmod +x`），然后双击运行。可在主流桌面 Linux 发行版上运行（glibc 2.31 或更高版本：Ubuntu、Debian、Fedora、Arch Linux 等）。无需安装，也不需要 FUSE。
   在 NixOS 上，请参见 [ibisOffice on NixOS](nixos.md)（英文）。

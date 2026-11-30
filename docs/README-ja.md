@@ -27,21 +27,22 @@ ibisOffice は、Word・Excel・PowerPoint の文書を、表示し、編集し�
 
 <table>
   <tr>
-    <td align="center">
+    <td align="center" valign="top">
       <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows.zip">
         <img src="../asset/download-windows.svg" alt="Download for Windows" height="54">
       </a><br>
       <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows.zip"><code>ibisOffice-0.8.10-Windows.zip</code></a><br>
-      <small>Windows 10 / 11（64 ビット）</small>
+      <small>Windows 10 / 11（64 ビット）</small><br>
+      <small>ARM64：下のリンク</small>
     </td>
-    <td align="center">
+    <td align="center" valign="top">
       <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-macOS.zip">
         <img src="../asset/download-mac.svg" alt="Download for Mac" height="54">
       </a><br>
       <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-macOS.zip"><code>ibisOffice-0.8.10-macOS.zip</code></a><br>
       <small>macOS 11 以降（Apple Silicon）</small>
     </td>
-    <td align="center">
+    <td align="center" valign="top">
       <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="Download for Linux" height="54">
       </a><br>
@@ -51,7 +52,7 @@ ibisOffice は、Word・Excel・PowerPoint の文書を、表示し、編集し�
   </tr>
 </table>
 
-- **Windows**：`ibisOffice-0.8.10-Windows.zip` をダウンロードし、展開した `ibisOffice` フォルダの `ibisOffice.exe` を起動してください。
+- **Windows**：`ibisOffice-0.8.10-Windows.zip` をダウンロードし、展開した `ibisOffice` フォルダの `ibisOffice.exe` を起動してください。ARM の Windows（Snapdragon など）では、[`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip) を同じように使ってください。
 - **macOS**：`ibisOffice-0.8.10-macOS.zip` をダウンロードし、展開した `ibisOffice.app` をアプリケーション フォルダに移してください。
 - **Linux**：`ibisOffice-0.8.10-Linux.AppImage` をダウンロードし、実行権限を付けて（`chmod +x`）、ダブルクリックしてください。主要なデスクトップ Linux（glibc 2.31 以降：Ubuntu、Debian、Fedora、Arch Linux など）で動作します。インストールも FUSE も不要です。
   NixOS では、[NixOS で ibisOffice を使う](nixos-ja.md) を見てください。

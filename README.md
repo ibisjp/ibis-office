@@ -27,21 +27,22 @@ Our aim is simple: a document made in Microsoft Office should look the same when
 
 <table>
   <tr>
-    <td align="center">
+    <td align="center" valign="top">
       <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows.zip">
         <img src="asset/download-windows.svg" alt="Download for Windows" height="54">
       </a><br>
       <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows.zip"><code>ibisOffice-0.8.10-Windows.zip</code></a><br>
-      <small>Windows 10 / 11 (64-bit)</small>
+      <small>Windows 10 / 11 (64-bit)</small><br>
+      <small>ARM64: see the link below</small>
     </td>
-    <td align="center">
+    <td align="center" valign="top">
       <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-macOS.zip">
         <img src="asset/download-mac.svg" alt="Download for Mac" height="54">
       </a><br>
       <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-macOS.zip"><code>ibisOffice-0.8.10-macOS.zip</code></a><br>
       <small>macOS 11 or later (Apple silicon)</small>
     </td>
-    <td align="center">
+    <td align="center" valign="top">
       <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Linux.AppImage">
         <img src="asset/download-linux.svg" alt="Download for Linux" height="54">
       </a><br>
@@ -51,7 +52,7 @@ Our aim is simple: a document made in Microsoft Office should look the same when
   </tr>
 </table>
 
-- **Windows**: download and unzip `ibisOffice-0.8.10-Windows.zip`, then run `ibisOffice.exe` in the `ibisOffice` folder.
+- **Windows**: download and unzip `ibisOffice-0.8.10-Windows.zip`, then run `ibisOffice.exe` in the `ibisOffice` folder. On a Windows on ARM PC (Snapdragon and others), use [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip) the same way.
 - **macOS**: download and unzip `ibisOffice-0.8.10-macOS.zip`, then move `ibisOffice.app` to your Applications folder.
 - **Linux**: download `ibisOffice-0.8.10-Linux.AppImage`, allow it to run as a program (`chmod +x`), and double-click. Runs on major desktop Linux distributions (glibc 2.31 or later: Ubuntu, Debian, Fedora, Arch Linux, etc.). No installation or FUSE is needed.
   On NixOS, see [ibisOffice on NixOS](docs/nixos.md).
